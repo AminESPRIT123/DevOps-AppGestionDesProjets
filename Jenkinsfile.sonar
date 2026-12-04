@@ -1,0 +1,23 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Tests unitaires et couverture JaCoCo') {
+            steps {
+                dir('backend') {
+                    sh 'mvn -B clean test -Dtest=EntrepriseServiceImplTest'
+                    sh 'test -s target/site/jacoco/jacoco.xml'
+                }
+            }
+            post {
+                always {
+                    junit testResults: 'backend/target/surefire-reports/TEST-*.xml',
+                          allowEmptyResults: true
+                }
+                success {
+                    archiveArtifacts artifacts: 'backend/target/site/jacoco/**'
+                }
+            }
+        }
+    }
+}
