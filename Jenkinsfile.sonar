@@ -27,12 +27,7 @@ pipeline {
                         installationName: 'SonarQube',
                         credentialsId: 'sonar-token-gestion-projets'
                     ) {
-                        sh '''
-                            mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                                -Dsonar.projectKey=DevOps---App-Gestion-des-Projets \
-                                -Dsonar.projectName="Gestion des Projets"
-                                -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
-                        '''
+                        sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=DevOps---App-Gestion-des-Projets -Dsonar.projectName="Gestion des Projets" -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
                     }
                 }
             }
