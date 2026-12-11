@@ -1,0 +1,25 @@
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'mohamedaminebensalem_4actuariat_gestiondesprojets'
+    }
+
+    stages {
+        stage('Package backend') {
+            steps {
+                dir('backend') {
+                    sh 'mvn -B clean package -Dtest=EntrepriseServiceImplTest'
+                    sh 'ls -lh target/backend-1.0.0.jar'
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t "$IMAGE_NAME:$BUILD_NUMBER" ./backend'
+                sh 'docker image inspect "$IMAGE_NAME:$BUILD_NUMBER" --format "{{.Id}}"'
+            }
+        }
+    }
+}
