@@ -26,8 +26,13 @@ pipeline {
 
         stage('SonarQube') {
             steps {
-                script {
-                    load 'ci/sonar.groovy'
+                dir('backend') {
+                    withSonarQubeEnv(
+                        installationName: 'SonarQube',
+                        credentialsId: 'sonar-token-gestion-projets'
+                    ) {
+                        sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=DevOps---App-Gestion-des-Projets -Dsonar.projectName="Gestion des Projets" -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                    }
                 }
             }
         }
@@ -42,9 +47,12 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                script {
-                    load 'ci/docker.groovy'
+                dir('backend') {
+                    sh 'mvn -B package -DskipTests'
+                    sh 'ls -lh target/backend-1.0.0.jar'
                 }
+                sh 'docker build -t "$IMAGE_NAME:$BUILD_NUMBER" ./backend'
+                sh 'docker image inspect "$IMAGE_NAME:$BUILD_NUMBER" --format "{{.Id}}"'
             }
         }
     }
